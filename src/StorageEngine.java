@@ -13,13 +13,18 @@ public class StorageEngine {
         return store.remove(key)!=null;
     }
     public long incr(String key){
-        if(store.get(key)==null)
-        {
-            store.put(key, String.valueOf(0));
-            return 0;
-        }
-        store.put(key,String.valueOf(Long.valueOf(store.get(key))+1));
-        return Long.valueOf(store.get(key));
+        String update= store.compute(key,(k,old)-> {
+            long current = old == null ? 0 : parseWholeNumber(old);
+            return Long.toString(Math.addExact(current, 1));
+        });
 
+        return Long.parseLong(update);
+    }
+    private static long parseWholeNumber(String text){
+        long num=Long.parseLong(text);
+        if(!Long.toString(num).equals(text)){
+            throw new NumberFormatException("not in plain form: " + text);
+        }
+        return num;
     }
 }
